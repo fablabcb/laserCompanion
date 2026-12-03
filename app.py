@@ -10,10 +10,11 @@ from werkzeug.utils import secure_filename
 
 from dotenv import load_dotenv
 load_dotenv()                      # muss vor dem Import von config stehen
-
+from labopen import init_extra
 from config import Config
 app = Flask(__name__)
 app.config.from_object(Config)
+init_extra(app)
 
 # ---------------------------------------------------------------- Konfiguration
 ALLOWED_EXTENSIONS = {'svg', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'dxf'}

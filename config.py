@@ -10,3 +10,7 @@ class Config:
     DB_PATH       = os.environ.get(
         "DB_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "laser.db")
     )
+    DISCOURSE_URL          = os.environ["DISCOURSE_URL"]            # z. B. https://community.example.de
+    DISCOURSE_API_KEY      = os.environ["DISCOURSE_API_KEY"]
+    DISCOURSE_API_USERNAME = os.environ["DISCOURSE_API_USERNAME"]   # Benutzername des Bots
+    DISCOURSE_CHANNEL_ID   = os.environ["DISCOURSE_CHANNEL_ID"]  
