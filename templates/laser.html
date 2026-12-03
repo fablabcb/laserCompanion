@@ -15,7 +15,7 @@
         <button type="button" id="laser-open">Laserdesktop erneut öffnen</button>
         <button type="button" id="laser-stop">Sitzung beenden</button>
       {% else %}
-        <p>Bitte gib hier deinen (Vor-)Namen ein, um zur Lasersoftware zu gelangen. Nachdem du fertig bist, beende deine Sitzung wieder.</p>
+        <p>Bitte gib hier deinen (Vor-)Namen ein, um zur Lasersoftware zu gelangen. Nachdem du fertig bist, <strong>beende deine Sitzung wieder.</strong></p>
         <input id="laser-name" placeholder="Dein Name" maxlength="80">
         <button type="button" id="laser-start">Laser-Zugang starten</button>
       {% endif %}
@@ -93,22 +93,31 @@
       Die Dateien werden dann in einem Ordner mit deinem Namen abgelegt.</p>
     {% endif %}
     <form method="post" enctype="multipart/form-data">
-      <input type="file" name="file">
+      <input type="file" name="file" multiple accept="{{ filetypes }}">
       <input type="submit" value="Upload" {% if not me %}disabled{% endif %}>
     </form>
 
     <h2>Verfügbare Dateien zum Download</h2>
-    {% if files %}
-      <ul>
-        {% for f in files %}
-          <li>
-            <a href="{{ url_for('download', filename=f.path) }}" download>{{ f.path }}</a>
-            <small>({{ f.size_kb }} KB)</small>
-          </li>
+    <p>Alle Dateien (und Ordner) werden nach 7 Tagen gelöscht.</p>
+      {% if folders %}
+        {% for grp in folders %}
+          <details {% if grp.name == my_folder %}open{% endif %}>
+            <summary>
+              <strong>{{ grp.name }}</strong>
+              ({{ grp.files|length }} Dateien, zuletzt {{ grp.latest.strftime('%d.%m.%Y %H:%M') }})
+            </summary>
+            <ul>
+              {% for f in grp.files %}
+                <li>
+                  <a href="{{ url_for('download', filename=f.path) }}" download>{{ f.name }}</a>
+                  <small>({{ f.size_kb }} KB, {{ f.mtime.strftime('%d.%m.%Y %H:%M') }})</small>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
         {% endfor %}
-      </ul>
-    {% else %}
-      <p>Noch keine Dateien vorhanden.</p>
-    {% endif %}
+      {% else %}
+        <p>Noch keine Dateien vorhanden.</p>
+      {% endif %}
   </article>
 {% endblock %}

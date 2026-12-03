@@ -48,3 +48,11 @@ body {
 .intro {
     text-align: center;
 }
+
+details { 
+    margin-bottom: 0.5rem; 
+}
+
+summary { 
+    cursor: pointer; 
+}

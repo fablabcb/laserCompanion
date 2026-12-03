@@ -114,7 +114,7 @@ def list_files():
     base = app.config['UPLOAD_FOLDER']
     if not os.path.isdir(base):
         return []
-    files = []
+    groups = {}
     for root, dirs, names in os.walk(base):
         dirs[:] = [d for d in dirs if not d.startswith('.')]    # versteckte Ordner überspringen
         for name in names:
@@ -122,8 +122,26 @@ def list_files():
                 continue
             full = os.path.join(root, name)
             rel = os.path.relpath(full, base).replace(os.sep, '/')
-            files.append({'path': rel, 'size_kb': round(os.path.getsize(full) / 1024, 1)})
-    return sorted(files, key=lambda f: f['path'].lower())
+            folder = os.path.dirname(rel)            # '' bei Dateien direkt im Hauptordner
+            st = os.stat(full)
+            if st.st_size == 0:          # leere Dateien nicht anzeigen
+                continue
+            groups.setdefault(folder, []).append({
+                'path': rel,
+                'name': name,
+                'size_kb': round(st.st_size / 1024, 1),
+                'mtime': datetime.fromtimestamp(st.st_mtime),
+            })
+    result = []
+    for folder, files in groups.items():
+        files.sort(key=lambda f: f['mtime'], reverse=True)      # neueste Datei zuerst
+        result.append({
+            'name': folder or '(ohne Ordner)',
+            'files': files,
+            'latest': files[0]['mtime'],
+        })
+    result.sort(key=lambda g: g['latest'], reverse=True)         # zuletzt aktive Ordner oben
+    return result
 
 
 # ---------------------------------------------------------------- Routen
@@ -141,30 +159,40 @@ def lasercompanion():
                   '"Laser-Zugang starten", dann hochladen.')
             return redirect(url_for('lasercompanion'))
 
-        if 'file' not in request.files:
-            flash('Kein Datei-Teil im Request')
-            return redirect(request.url)
-        file = request.files['file']
-        if file.filename == '':
+        # Leere Einträge herausfiltern (der Browser sendet einen, wenn nichts ausgewählt wurde)
+        files = [f for f in request.files.getlist('file') if f.filename]
+        if not files:
             flash('Keine Datei ausgewählt')
             return redirect(request.url)
-        if file and allowed_file(file.filename):
+
+        folder = session_folder(me)
+        target = os.path.join(app.config['UPLOAD_FOLDER'], folder)
+
+        saved, rejected = [], []
+        for file in files:
             filename = secure_filename(file.filename)
-            folder = session_folder(me)
-            target = os.path.join(app.config['UPLOAD_FOLDER'], folder)
+            if not allowed_file(filename):         # fängt auch leere Namen nach secure_filename ab
+                rejected.append(file.filename)
+                continue
             os.makedirs(target, exist_ok=True)
             file.save(os.path.join(target, filename))
-            flash(f'Datei {filename} im Ordner {folder} gespeichert')
-            return redirect(url_for('lasercompanion'))
-        else:
-            flash('Dateityp nicht erlaubt')
-            return redirect(request.url)
+            saved.append(filename)
+
+        if saved:
+            flash(f'{len(saved)} Datei(en) im Ordner {folder} gespeichert: ' + ', '.join(saved))
+        if rejected:
+            flash('Dateityp nicht erlaubt oder ungültiger Name: ' + ', '.join(rejected))
+        return redirect(url_for('lasercompanion')) 
+
+    current = my_session()
     return render_template(
         'laser.html',
-        files=list_files(),
-        me=my_session(),
+        folders=list_files(),
+        my_folder=session_folder(current) if current else None,
+        me=current,
         active=active_sessions(),
         vnc_url=app.config['VNC_URL'],
+        filetypes=",".join(f".{x}" for x in ALLOWED_EXTENSIONS),
     )
 
 
@@ -184,13 +212,18 @@ def laser_start():
     name = (request.form.get('name') or '').strip()[:80]
     if not name:
         return jsonify(error='Bitte Namen eingeben'), 400
+
     old = session.pop('laser_session_id', None)
-    if old:
-        end_session(old)               # offene Sitzung dieses Browsers sauber schließen
+    t = now()
     with closing(get_db()) as db:
+        if old:        # eigene frühere Sitzung dieses Browsers: normal beenden
+            db.execute("UPDATE laser_sessions SET logout_at = ? "
+                       "WHERE id = ? AND logout_at IS NULL", (t, old))
+        # alle anderen offenen Sitzungen: beenden und als "verdrängt" markieren
+        db.execute("UPDATE laser_sessions SET logout_at = ?, auto_logout = 2 "
+                   "WHERE logout_at IS NULL", (t,))
         cur = db.execute(
-            "INSERT INTO laser_sessions (name, login_at) VALUES (?, ?)", (name, now())
-        )
+            "INSERT INTO laser_sessions (name, login_at) VALUES (?, ?)", (name, t))
         db.commit()
         session['laser_session_id'] = cur.lastrowid
     return jsonify(ok=True)
