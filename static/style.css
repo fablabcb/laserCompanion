@@ -24,7 +24,10 @@ body {
     min-width: 0;
 }
 
-.kachel-link { position: relative; }
+.kachel-link {
+    position: relative;
+}
+
 .kachel-link a::after {
     content: "";
     position: absolute;
@@ -49,10 +52,10 @@ body {
     text-align: center;
 }
 
-details { 
-    margin-bottom: 0.5rem; 
+details {
+    margin-bottom: 0.5rem;
 }
 
 summary { 
-    cursor: pointer; 
+    cursor: pointer;
 }

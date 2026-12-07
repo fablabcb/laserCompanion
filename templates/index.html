@@ -1,20 +1,27 @@
 {% extends "base.html" %}
+
 {% block title %}Fablab Cottbus - Server{% endblock %}
 
 {% block content %}
-                <h1 class="intro">Willkommen im Fablab Cottbus!</h1>
-                <p class="intro">Dies ist der Fablab Server, der euch nützliche Anwendungen anbietet.</p>
+    <h1 class="intro">Willkommen im Fablab Cottbus!</h1>
+    <p class="intro">Dies ist der Fablab Server, der euch nützliche Anwendungen anbietet.</p>
 
-                <div class="kacheln">
-                        <article class="kachel kachel-link">
-                                <h2><a href="{{ url_for('lasercompanion') }}">Lasern</a></h2>
-                                <p class="doku">Hier kannst du eine Laser-Session starten und deine Laserdateien hoch-/runterladen. Zum Lasern stehen aktuell meerk40t und Rayforge (es kann jeweils nur eines der Programme auf den Laser zugreifen) bereit. </p>
-                        </article>
-                        <article class="kachel kachel-link">
-                                <h2><a href="{{ url_for('extra.lab_offen') }}">Laböffnungszeit kommunizieren</a></h2>
-                                <p class="doku">Du bist im Lab und willst andere wissen lassen, wie lange das Lab offen ist? Gib hier die Zeit an und es wird automatisch eine Nachricht im Öffnungszeiten-Chat veröffentlicht. </p>
-                        </article>
-                        <article class="kachel"><h2>Meshtastic</h2>
-                        <p>Noch keine Infos vorhanden</p></article>
-                </div>
+    <div class="kacheln">
+        <article class="kachel kachel-link">
+            <h2><a href="{{ url_for('lasercompanion') }}">Lasern</a></h2>
+            <p class="doku">
+                Hier kannst du eine Laser-Session starten und deine Laserdateien hoch-/runterladen. Zum Lasern stehen aktuell meerk40t und Rayforge (es kann jeweils nur eines der Programme auf den Laser zugreifen) bereit.
+            </p>
+        </article>
+        <article class="kachel kachel-link">
+            <h2><a href="{{ url_for('extra.lab_offen') }}">Laböffnungszeit kommunizieren</a></h2>
+            <p class="doku">
+                Du bist im Lab und willst andere wissen lassen, wie lange das Lab offen ist? Gib hier die Zeit an und es wird automatisch eine Nachricht im Öffnungszeiten-Chat veröffentlicht.
+            </p>
+        </article>
+        <article class="kachel">
+            <h2>Meshtastic</h2>
+            <p>Noch keine Infos vorhanden</p>
+        </article>
+    </div>
 {% endblock %}
