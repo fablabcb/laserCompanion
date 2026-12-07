@@ -24,6 +24,20 @@ body {
     min-width: 0;
 }
 
+.kachel-link:hover {
+    background: #c8d0cc; /* etwas dunkler als ohne hover */
+}
+
+@media (prefers-color-scheme: dark) {
+    .kachel {
+        background: #424544;
+    }
+
+    .kachel-link:hover {
+        background: #515452; /* etwas heller als ohne hover */
+    }
+}
+
 .kachel-link {
     position: relative;
 }
@@ -37,10 +51,6 @@ body {
 .kachel-link h2 a {
     color: inherit;            /* gleiche Farbe wie der übrige Text */
     text-decoration: none;     /* keine Unterstreichung */
-}
-
-.kachel-link:hover {
-    background: #c8d0cc;       /* etwas dunkler als #d6ddd9 */
 }
 
 .kachel-link .doku a {
